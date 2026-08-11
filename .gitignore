@@ -1,0 +1,11 @@
+# Secrets — never commit tokens or environment files.
+.env
+
+# Generated output from the commands (created in the user's own project, not here).
+.claude/TASKS.md
+.claude/MR.md
+.claude/gitlab-images/
+
+# Python
+__pycache__/
+*.pyc
