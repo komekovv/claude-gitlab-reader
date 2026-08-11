@@ -11,14 +11,12 @@ Both commands are **strictly read-only** — the scripts issue HTTP `GET` reques
 only, so they can never create, edit, comment on, approve, or merge anything in
 GitLab. Works with **self-hosted** GitLab (any version) via the REST API v4.
 
-> Replace `<your-github-username>` below with the account this repo lives under.
-
 ## Install (for anyone)
 
 In an interactive Claude Code session:
 
 ```
-/plugin marketplace add <your-github-username>/claude-gitlab-reader
+/plugin marketplace add komekovv/claude-gitlab-reader
 ```
 
 ```
