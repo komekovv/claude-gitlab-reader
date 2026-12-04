@@ -1,11 +1,17 @@
 {
   "name": "gitlab-reader",
-  "version": "1.0.0",
-  "description": "Read-only GitLab reader: fetch the issues and merge requests assigned to you and review a single MR (summary, diffs, risks). Uses the GitLab REST API v4 over GET requests only — never writes, comments, approves, or merges. Configured via GITLAB_URL and GITLAB_TOKEN (read_api scope).",
+  "version": "2.0.0",
+  "description": "Read-only GitLab reader for Claude Code: one auto-invoked skill reads your assigned issues, assigned MRs and MRs waiting for your review, a single task, or a single merge request with diffs for review. GET-only, secrets masked, images downloaded. Configured via GITLAB_URL and GITLAB_TOKEN (read_api scope). Python 3.8+, no dependencies.",
   "author": {
     "name": "Kakamyrat Komekov",
     "email": "komekowkakamyrat@gmail.com"
   },
   "license": "MIT",
-  "keywords": ["gitlab", "read-only", "merge-request", "code-review", "issues"]
+  "keywords": [
+    "gitlab",
+    "read-only",
+    "merge-request",
+    "code-review",
+    "issues"
+  ]
 }

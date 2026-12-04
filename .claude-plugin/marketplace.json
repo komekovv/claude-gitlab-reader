@@ -9,9 +9,9 @@
   "plugins": [
     {
       "name": "gitlab-reader",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "source": "./plugins/gitlab-reader",
-      "description": "Read-only GitLab reader: /gitlab-tasks summarizes issues+MRs assigned to you; /gitlab-mr opens and reviews one merge request. GET-only, configured via GITLAB_URL + GITLAB_TOKEN (read_api)."
+      "description": "Read-only GitLab reader: one skill that Claude calls on its own for GitLab links, refs and 'what is my work' questions - tasks, MR reviews, review queue. GET-only, secrets masked."
     }
   ]
 }

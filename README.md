@@ -1,106 +1,116 @@
 # claude-gitlab-reader
 
-A **read-only** [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin
-marketplace for reading your GitLab work from inside Claude Code. It ships one
-plugin, **`gitlab-reader`**, with two slash commands:
+A **read-only** [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin for reading your GitLab work.
+It ships one plugin, **`gitlab-reader`**, with one skill that Claude uses on its own when you:
 
-- **`/gitlab-tasks`** — summarize the issues and merge requests assigned to you, grouped by project.
-- **`/gitlab-mr`** — open one merge request and review it (summary, file-by-file walkthrough, risks).
+- paste a GitLab issue, work item or merge request link,
+- mention a ref such as `group/repo!219` or `group/repo#186`,
+- ask what GitLab tasks, merge requests or reviews you have.
 
-Both commands are **strictly read-only** — the scripts issue HTTP `GET` requests
-only, so they can never create, edit, comment on, approve, or merge anything in
-GitLab. Works with **self-hosted** GitLab (any version) via the REST API v4.
+For a merge request, Claude gets the metadata, pipeline status, commits, diffs and discussion, then reviews it.
+For a task, it reads the description, the discussion and any attached mockups. For "my work", it lists your
+assigned issues, assigned merge requests and merge requests waiting for your review.
 
-## Install (for anyone)
+Works with self-hosted GitLab 15.7+ through the REST API v4. Python 3.8+, no extra packages.
+
+## Safe by design
+
+- **Read-only.** The script can only send HTTP `GET`: it cannot comment, approve, merge or edit. Claude may run
+  only this script without asking.
+- **The token stays out of files and chat.** `GITLAB_TOKEN` is read from the environment and never written
+  anywhere. A token with the `read_api` scope is enough.
+- **Secrets are masked.** Tokens, API keys, private keys, passwords in URLs and secret-named values
+  (`password = "…"`, and `.env` / YAML / properties entries in diffs) become `[MASKED:<kind>]` before Claude
+  reads anything. A secret added in a diff is reported as a security finding.
+
+## Install
 
 In an interactive Claude Code session:
 
 ```
 /plugin marketplace add komekovv/claude-gitlab-reader
-```
-
-```
 /plugin install gitlab-reader@komekov-plugins
 ```
 
-That's it — the `/gitlab-tasks` and `/gitlab-mr` commands become available.
+Update later with `/plugin update gitlab-reader@komekov-plugins`.
 
-To update later:
-
-```
-/plugin update gitlab-reader@komekov-plugins
-```
-
-## Requirements
-
-- Python 3.8+
-- [`requests`](https://pypi.org/project/requests/) — `pip install requests>=2.28`
-- A GitLab personal access token with the **`read_api`** scope
-
-## Configuration
-
-The scripts read two environment variables and **never write your token to any
-file**:
+## Configure
 
 | Variable       | Meaning                                     | Example                        |
 | -------------- | ------------------------------------------- | ------------------------------ |
 | `GITLAB_URL`   | Base URL of your instance (no trailing `/`) | `https://gitlab.mycompany.com` |
-| `GITLAB_TOKEN` | Personal access token, `read_api` scope     | `glpat-xxxxxxxxxxxxxxxxxxxx`    |
+| `GITLAB_TOKEN` | Personal access token, `read_api` scope     | `glpat-xxxxxxxxxxxxxxxxxxxx`   |
 
-Set them in the shell that launches Claude Code, then restart Claude Code.
-
-**Windows (PowerShell), persistent:**
+Set both in the shell that starts Claude Code, then restart Claude Code.
 
 ```powershell
+# Windows (persistent)
 setx GITLAB_URL "https://gitlab.mycompany.com"
 setx GITLAB_TOKEN "glpat-xxxxxxxxxxxxxxxxxxxx"
 ```
 
-**macOS / Linux:**
-
 ```bash
+# macOS / Linux
 export GITLAB_URL="https://gitlab.mycompany.com"
 export GITLAB_TOKEN="glpat-xxxxxxxxxxxxxxxxxxxx"
 ```
 
-> Keep the token out of any committed file. Prefer an OS environment variable
-> over `settings.json`. See [`plugins/gitlab-reader/.env.example`](plugins/gitlab-reader/.env.example).
+Keep the token in an environment variable, not in a committed file or `settings.json`.
 
-## Usage
+## Use
 
+Ask in your own words:
+
+> Review core/web!219
+>
+> https://gitlab.mycompany.com/core/web/-/work_items/186
+>
+> What do I have on GitLab?
+
+Or call the skill directly: `/gitlab-reader:gitlab group/repo!219`.
+
+| You give | Claude reads | Written to (in the current project) |
+|---|---|---|
+| MR URL or `group/repo!N` | metadata, pipeline, commits, diffs, discussion | `.claude/gitlab/mr/<repo>-<N>.md` |
+| issue / work item URL or `group/repo#N` | description, discussion | `.claude/gitlab/task/<repo>-<N>.md` |
+| `group/repo`, a project URL, or nothing | assigned issues and MRs, MRs waiting for your review | `.claude/gitlab/assigned.md` |
+
+Attached images are saved in `images/` next to the file, and Claude opens them. Lists show a short excerpt of
+each description; ask about one item to get it in full. Add `.claude/` (or `.claude/gitlab/`) to your project's
+`.gitignore`.
+
+Options Claude can pass when they help: `--state opened|closed|all`, `--label <name>`, `--no-mrs`,
+`--max-diff <lines>` (default 600), `--images` / `--no-images`, `--out-dir <dir>`.
+
+## Upgrading from 1.x
+
+- `/gitlab-tasks` and `/gitlab-mr` are replaced by the single `gitlab` skill; Claude picks the right mode itself.
+- `requests` is no longer needed.
+- Output moved from `.claude/TASKS.md` and `.claude/MR.md` to `.claude/gitlab/`.
+- The `group/repo 7` form is gone: use `group/repo!7` for a merge request and `group/repo#7` for an issue.
+
+## Development
+
+```bash
+cd plugins/gitlab-reader/scripts
+python -m unittest test_gitlab            # offline checks
+python gitlab.py group/repo!219           # live run, writes .claude/gitlab/ in the current folder
 ```
-/gitlab-tasks                              # everything assigned to me
-/gitlab-tasks group/repo                   # only that project
-/gitlab-tasks https://gitlab.co/g/r/-/issues/42   # one item, fully expanded
-/gitlab-mr group/repo!7                    # open + review one merge request
-```
 
-Full flags and behavior are documented in the plugin's own README:
-[`plugins/gitlab-reader/README.md`](plugins/gitlab-reader/README.md).
+After a change, bump `version` in both `plugins/gitlab-reader/.claude-plugin/plugin.json` and
+`.claude-plugin/marketplace.json`, otherwise `/plugin update` keeps the cached copy.
 
-### Images
-
-Task/MR descriptions and discussions often embed screenshots and mockups. The
-plugin downloads those attachments through the GitLab uploads API and rewrites
-the links to local files, so Claude can actually **view** them. Images are on by
-default for a single item; use `--images` to enable them for list queries and
-`--no-images` to skip.
-
-## Repository layout
+## Layout
 
 ```
 claude-gitlab-reader/
-├── .claude-plugin/
-│   └── marketplace.json          # marketplace manifest (what /plugin reads)
-└── plugins/
-    └── gitlab-reader/            # the plugin
-        ├── .claude-plugin/plugin.json
-        ├── commands/            # /gitlab-tasks, /gitlab-mr
-        ├── scripts/             # GET-only Python (requests)
-        ├── requirements.txt
-        ├── .env.example
-        ├── README.md
-        └── LICENSE
+├── .claude-plugin/marketplace.json     # marketplace manifest
+└── plugins/gitlab-reader/
+    ├── .claude-plugin/plugin.json
+    ├── skills/gitlab/SKILL.md          # what Claude does and when
+    └── scripts/
+        ├── gitlab.py                   # GET-only fetcher, standard library only
+        └── test_gitlab.py
 ```
 
 ## License
