@@ -9,9 +9,9 @@
   "plugins": [
     {
       "name": "gitlab-reader",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "source": "./plugins/gitlab-reader",
-      "description": "Read-only GitLab reader: one skill that Claude calls on its own for GitLab links, refs and 'what is my work' questions - tasks, MR reviews, review queue. GET-only, secrets masked."
+      "description": "Read-only GitLab reader: one skill that Claude calls on its own for GitLab links, refs and 'what is my work' questions - tasks, MR reviews, review queue, deploy status, pipelines. GET-only, secrets masked."
     }
   ]
 }

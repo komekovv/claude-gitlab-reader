@@ -1,7 +1,7 @@
 {
   "name": "gitlab-reader",
-  "version": "2.0.0",
-  "description": "Read-only GitLab reader for Claude Code: one auto-invoked skill reads your assigned issues, assigned MRs and MRs waiting for your review, a single task, or a single merge request with diffs for review. GET-only, secrets masked, images downloaded. Configured via GITLAB_URL and GITLAB_TOKEN (read_api scope). Python 3.8+, no dependencies.",
+  "version": "2.1.0",
+  "description": "Read-only GitLab reader for Claude Code: one auto-invoked skill reads your assigned issues, assigned MRs and MRs waiting for your review, a single task, a single merge request with diffs for review, whether a task or MR is deployed (which tag shipped it), and pipelines with failed job logs. GET-only, secrets masked, images downloaded. Configured via GITLAB_URL and GITLAB_TOKEN (read_api scope). Python 3.8+, no dependencies.",
   "author": {
     "name": "Kakamyrat Komekov",
     "email": "komekowkakamyrat@gmail.com"
@@ -12,6 +12,8 @@
     "read-only",
     "merge-request",
     "code-review",
-    "issues"
+    "issues",
+    "pipelines",
+    "deploy"
   ]
 }
